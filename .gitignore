@@ -1,0 +1,11 @@
+node_modules/
+dist/
+
+# Written by scripts/build.mjs
+src/generated/
+
+# Written by scripts/keygen.mjs: the agent's key. Never commit it.
+agent.seed
+
+# Threads kept by scripts/demo.mjs
+threads/

@@ -1,0 +1,44 @@
+{
+  "name": "@cintelisai/stein-agent",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A prototype agent with a Stein Chain wallet, for Open Agent Runtime: it reads the chain and sends STEIN transfers, within limits its operator sets.",
+  "license": "MIT",
+  "author": "Cintelis",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "agent",
+    "stein",
+    "post-quantum",
+    "wallet"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs && tsc -p tsconfig.json",
+    "test": "pnpm build && node --test \"test/*.test.mjs\"",
+    "keygen": "node scripts/keygen.mjs",
+    "demo": "node scripts/demo.mjs"
+  },
+  "dependencies": {
+    "@cintelisai/agent-spec": "link:../open-agent-runtime/packages/spec",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cintelisai/agent-runtime": "link:../open-agent-runtime/packages/runtime",
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2"
+  }
+}
