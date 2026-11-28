@@ -1,7 +1,7 @@
 # Stein agent (prototype)
 
 An agent with a wallet of its own on [Stein Chain](https://steinchain.com). It
-runs on [Open Agent Runtime](https://github.com/cintelis/open-agent-runtime),
+runs on [Open Agent Runtime](https://github.com/steinchain/open-agent-runtime),
 off the chain: it reads the chain through a node and sends STEIN transfers
 that it signs itself, within limits its operator sets.
 

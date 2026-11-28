@@ -1,7 +1,7 @@
 # The wallet core, vendored
 
 A build of the Stein wallet core, the Rust crate in the
-[stein-wallet](https://github.com/cintelis/stein-wallet) repository (`wasm/`),
+[stein-wallet](https://github.com/steinchain/stein-wallet) repository (`wasm/`),
 and its JavaScript caller:
 
 - `stein_wallet_core.wasm`: `public/stein_wallet_core.wasm` from stein-wallet
