@@ -1,3 +1,5 @@
+<img src="docs/images/stein-agent.png" width="96" height="96" alt="Stein agent" align="right">
+
 # Stein agent (prototype)
 
 An agent with a wallet of its own on [Stein Chain](https://steinchain.com). It
