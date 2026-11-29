@@ -143,6 +143,27 @@ test('a node on another chain is refused', async () => {
   assert.equal(node.submitted.length, 0);
 });
 
+test('the testnet and mainnet are refused by name until they are launched, and nothing is sent', async () => {
+  for (const name of ['testnet', 'mainnet']) {
+    reset();
+    const { results } = await ask([transfer('0.1')], { STEIN_NETWORK: name, STEIN_RPC: '' });
+    assert.match(results[0].error, new RegExp(`${name} is not launched yet`));
+    // Endpoints alone are not enough: the chain to sign for must be named too.
+    const named = await ask([transfer('0.1')], { STEIN_NETWORK: name });
+    assert.match(named.results[0].error, new RegExp(`${name} is not launched yet`));
+    assert.equal(node.submitted.length, 0);
+  }
+});
+
+test('a network named with its endpoints and chain id is used, and an unknown name is refused', async () => {
+  reset();
+  const { results } = await ask([transfer('0.1')], { STEIN_NETWORK: 'testnet', STEIN_CHAIN_ID: '31337' });
+  assert.equal(results[0].status, 'success');
+  assert.equal(node.submitted.length, 1);
+  const wrong = await ask([transfer('0.1')], { STEIN_NETWORK: 'moonnet' });
+  assert.match(wrong.results[0].error, /STEIN_NETWORK must be devnet, testnet or mainnet/);
+});
+
 test('an address with a typo is refused', async () => {
   reset();
   const typo = RECIPIENT.slice(0, -1) + (RECIPIENT.endsWith('0') ? '1' : '0');

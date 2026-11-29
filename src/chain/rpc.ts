@@ -6,6 +6,26 @@ export const DEVNET_ENDPOINTS = ['https://rpc.steinchain.com', 'https://stein-fo
 /** The devnet's chain id. The agent signs for this chain unless told otherwise. */
 export const DEVNET_CHAIN_ID = 31337n;
 
+/** A Stein Chain network the agent can be pointed at by name. */
+export interface Network {
+  name: 'devnet' | 'testnet' | 'mainnet';
+  /** Public endpoints, tried in order. Empty while the network is not launched. */
+  endpoints: string[];
+  /** Its chain id; null while the network is not launched. */
+  chainId: bigint | null;
+}
+
+/**
+ * The networks by name. The testnet and mainnet are not launched: when each
+ * is, a new version of this package fills in its endpoints and chain id, and
+ * an agent moves to it by changing STEIN_NETWORK alone.
+ */
+export const NETWORKS: Record<Network['name'], Network> = {
+  devnet: { name: 'devnet', endpoints: DEVNET_ENDPOINTS, chainId: DEVNET_CHAIN_ID },
+  testnet: { name: 'testnet', endpoints: [], chainId: null },
+  mainnet: { name: 'mainnet', endpoints: [], chainId: null },
+};
+
 export interface Status {
   chain_id: number;
   genesis_hash: string;

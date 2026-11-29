@@ -5,7 +5,7 @@
 import { readFile } from 'node:fs/promises';
 import type { ThreadState, VariableDefinition } from '@cintelisai/agent-spec';
 import { ONE_STEIN, parseStein } from './amount.js';
-import { DEVNET_CHAIN_ID, DEVNET_ENDPOINTS, Rpc } from './rpc.js';
+import { NETWORKS, type Network, Rpc } from './rpc.js';
 
 /** The part of the wallet core this package uses. See vendor/core.d.mts. */
 export interface Core {
@@ -42,10 +42,16 @@ export function core(): Promise<Core> {
 /** What the read-only tools may be given. */
 export const NETWORK_VARIABLES: VariableDefinition[] = [
   {
+    name: 'STEIN_NETWORK',
+    type: 'text',
+    required: false,
+    description: 'The network: devnet, testnet or mainnet. Default: devnet.',
+  },
+  {
     name: 'STEIN_RPC',
     type: 'text',
     required: false,
-    description: 'Node endpoints, separated by commas, tried in order. Default: the devnet.',
+    description: "Node endpoints, separated by commas, tried in order. Default: the network's public endpoints.",
   },
 ];
 
@@ -62,7 +68,7 @@ export const WALLET_VARIABLES: VariableDefinition[] = [
     name: 'STEIN_CHAIN_ID',
     type: 'text',
     required: false,
-    description: 'The only chain the agent signs for. Default: 31337, the devnet.',
+    description: "The only chain the agent signs for. Default: the network's chain id (31337 for the devnet).",
   },
   {
     name: 'STEIN_MAX_PER_TRANSFER',
@@ -87,15 +93,35 @@ async function optional(state: ThreadState, name: string): Promise<string | unde
   }
 }
 
+/** The network named by STEIN_NETWORK, the devnet when it is not set. */
+export async function network(state: ThreadState): Promise<Network> {
+  const name = (await optional(state, 'STEIN_NETWORK'))?.toLowerCase() ?? 'devnet';
+  if (name !== 'devnet' && name !== 'testnet' && name !== 'mainnet') {
+    throw new Error('STEIN_NETWORK must be devnet, testnet or mainnet.');
+  }
+  return NETWORKS[name];
+}
+
+/** Why a network cannot be used until it is launched, unless the operator names its endpoints and chain id. */
+function notLaunched(n: Network): Error {
+  return new Error(
+    `Stein Chain's ${n.name} is not launched yet. Use the devnet, or set STEIN_RPC and STEIN_CHAIN_ID for it yourself.`,
+  );
+}
+
 export async function rpc(state: ThreadState): Promise<Rpc> {
   const list = await optional(state, 'STEIN_RPC');
-  const endpoints = list
-    ? list
+  if (list) {
+    return new Rpc(
+      list
         .split(',')
         .map((e) => e.trim().replace(/\/+$/, ''))
-        .filter(Boolean)
-    : DEVNET_ENDPOINTS;
-  return new Rpc(endpoints);
+        .filter(Boolean),
+    );
+  }
+  const n = await network(state);
+  if (n.endpoints.length === 0) throw notLaunched(n);
+  return new Rpc(n.endpoints);
 }
 
 function parseSeed(text: string): Uint8Array {
@@ -134,12 +160,14 @@ export async function wallet(state: ThreadState): Promise<Wallet> {
   const seed = parseSeed(await state.env('STEIN_AGENT_SEED'));
   const chain = await optional(state, 'STEIN_CHAIN_ID');
   if (chain !== undefined && !/^\d{1,18}$/.test(chain)) throw new Error('STEIN_CHAIN_ID must be a whole number.');
+  const n = await network(state);
+  if (chain === undefined && n.chainId === null) throw notLaunched(n);
   return {
     core: c,
     rpc: await rpc(state),
     seed,
     address: c.addressFromSeed(seed),
-    chainId: chain === undefined ? DEVNET_CHAIN_ID : BigInt(chain),
+    chainId: chain === undefined ? n.chainId! : BigInt(chain),
     maxPerTransfer: limit(await optional(state, 'STEIN_MAX_PER_TRANSFER'), ONE_STEIN, 'STEIN_MAX_PER_TRANSFER'),
     maxPerThread: limit(await optional(state, 'STEIN_MAX_PER_THREAD'), 5n * ONE_STEIN, 'STEIN_MAX_PER_THREAD'),
   };

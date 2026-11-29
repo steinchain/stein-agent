@@ -30,13 +30,15 @@
     "build": "node scripts/build.mjs && tsc -p tsconfig.json",
     "test": "pnpm build && node --test \"test/*.test.mjs\"",
     "keygen": "node scripts/keygen.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "serve": "node examples/serve.mjs"
   },
   "dependencies": {
     "@cintelisai/agent-spec": "link:../open-agent-runtime/packages/spec",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cintelisai/agent-anthropic": "link:../open-agent-runtime/packages/anthropic",
     "@cintelisai/agent-runtime": "link:../open-agent-runtime/packages/runtime",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2"

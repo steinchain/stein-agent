@@ -7,6 +7,11 @@ that it signs itself, within limits its operator sets.
 
 This is a prototype for the devnet. It is not published and it is not audited.
 
+**To build and deploy your own agent on Stein Chain, start with
+[docs/BUILDING.md](docs/BUILDING.md):** set up, give it a wallet, run it as a
+service, make it yours, and move it from the devnet to the testnet and
+mainnet with one setting.
+
 ## Try it
 
 It needs Node 22, pnpm, and the open-agent-runtime repository beside this
@@ -17,6 +22,7 @@ pnpm install
 pnpm test      # ten tests, against a stand-in node; no network, no API key
 pnpm keygen    # makes agent.seed and prints the agent's address
 pnpm demo      # the live devnet, with a script in place of the model
+pnpm serve     # the agent as an HTTP service, with Claude: needs ANTHROPIC_API_KEY
 ```
 
 `pnpm demo` reads the devnet, asks for a transfer over the limit (refused),
@@ -38,9 +44,10 @@ Given to the runtime as `variables`:
 
 | Variable | Meaning | Default |
 |---|---|---|
+| `STEIN_NETWORK` | `devnet`, `testnet` or `mainnet`; the last two are refused until launched | `devnet` |
 | `STEIN_AGENT_SEED` | The agent's key, as seed-file text | None: required |
-| `STEIN_RPC` | Node endpoints, separated by commas | The devnet |
-| `STEIN_CHAIN_ID` | The only chain the agent signs for | 31337, the devnet |
+| `STEIN_RPC` | Node endpoints, separated by commas | The network's |
+| `STEIN_CHAIN_ID` | The only chain the agent signs for | The network's: 31337 on the devnet |
 | `STEIN_MAX_PER_TRANSFER` | The most one transfer may move, in STEIN | 1 |
 | `STEIN_MAX_PER_THREAD` | The most one conversation may spend, with fees | 5 |
 
